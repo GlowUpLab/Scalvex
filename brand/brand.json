@@ -1,0 +1,43 @@
+{
+  "_note": "PLACEHOLDER — Identidad provisional. Paleta, tipografías, logo, handle y footer son temporales hasta recibir la marca real de Scalvex (productos, colores, logo y tono). Sustituye estos valores; el motor no necesita cambios.",
+  "name": "Scalvex",
+  "handle": "@scalvex",
+  "footer": "[tusitio.com]",
+  "logo": "brand/logo.svg",
+  "lang": "es",
+  "colors": {
+    "bg": "#0E0E11",
+    "surface": "#1A1A1F",
+    "text": "#F2EEE6",
+    "muted": "#9A958C",
+    "accent": "#FF5B22",
+    "accent2": "#B9AAFF"
+  },
+  "fonts": {
+    "display": {
+      "family": "Bricolage Grotesque Variable",
+      "package": "@fontsource-variable/bricolage-grotesque",
+      "css": "standard.css",
+      "weight": 760,
+      "stretch": "86%"
+    },
+    "body": {
+      "family": "Instrument Sans Variable",
+      "package": "@fontsource-variable/instrument-sans",
+      "css": "standard.css",
+      "weight": 420
+    },
+    "mono": {
+      "family": "JetBrains Mono Variable",
+      "package": "@fontsource-variable/jetbrains-mono",
+      "css": "index.css",
+      "weight": 500
+    }
+  },
+  "labels": {
+    "swipe": "Desliza",
+    "last": "Guárdalo",
+    "problem": "El problema",
+    "source": "Fuente"
+  }
+}

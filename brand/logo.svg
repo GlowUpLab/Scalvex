@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 60" width="320" height="60" role="img" aria-label="Scalvex (logo provisional)">
+  <!--
+    PLACEHOLDER — wordmark provisional en texto.
+    Sustituir por el logo real de Scalvex (SVG preferido).
+    Si el SVG usa fill="currentColor" se adapta automáticamente al fondo de cada slide.
+  -->
+  <title>Scalvex — logo provisional</title>
+  <!-- Marcas de corte: indican que es un espacio reservado para el logo definitivo -->
+  <g fill="none" stroke="currentColor" stroke-width="2" opacity="0.45">
+    <path d="M1 11V1h10"/>
+    <path d="M309 1h10v10"/>
+    <path d="M319 49v10h-10"/>
+    <path d="M11 59H1V49"/>
+  </g>
+  <text x="18" y="43" textLength="262" lengthAdjust="spacingAndGlyphs"
+        fill="currentColor"
+        font-family="'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Arial Black', 'Helvetica Neue', Arial, sans-serif"
+        font-size="40" font-weight="800" letter-spacing="2">SCALVEX</text>
+  <rect x="290" y="34" width="10" height="10" style="fill: var(--hl, #FF5B22)"/>
+</svg>

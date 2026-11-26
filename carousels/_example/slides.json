@@ -1,0 +1,76 @@
+{
+  "_note": "Carrusel de ejemplo con marcadores [entre corchetes]. No contiene afirmaciones reales sobre Scalvex: sustituye cada [marcador] por contenido verificado.",
+  "title": "Ejemplo — [Tema del carrusel]",
+  "caption": [
+    "[Gancho del post en una línea: la idea principal del carrusel.]",
+    "[Desarrollo en 2–3 frases: qué aprende quien lo lee y por qué le importa a tu cliente ideal.]",
+    "[Llamada a la acción: guarda el post, compártelo o escríbenos para hablar de [Servicio principal].]"
+  ],
+  "hashtags": ["scalvex", "[sector]", "[servicio]", "[ciudad]"],
+  "slides": [
+    {
+      "type": "cover",
+      "kicker": "[Serie / Categoría]",
+      "hook": "Cómo lograr *[resultado deseado]* sin [obstáculo principal]",
+      "subhook": "Una guía rápida para [cliente ideal] que quiere [objetivo concreto]."
+    },
+    {
+      "type": "problem",
+      "kicker": "El problema",
+      "title": "[Dolor principal de tu cliente ideal]",
+      "body": "[Describe en 1–2 frases la situación que vive hoy tu cliente y por qué le cuesta resolverla.]",
+      "points": ["[Síntoma 1]", "[Síntoma 2]", "[Síntoma 3]"]
+    },
+    {
+      "type": "point",
+      "number": "01",
+      "title": "[Beneficio 1]",
+      "body": "[Explica cómo [Servicio principal] resuelve esta parte del problema, con un ejemplo concreto.]"
+    },
+    {
+      "type": "list",
+      "kicker": "Qué incluye",
+      "title": "[Servicio principal], paso a paso",
+      "bullets": [
+        "[Entregable o paso 1]",
+        "[Entregable o paso 2]",
+        "[Entregable o paso 3]",
+        "[Entregable o paso 4]"
+      ]
+    },
+    {
+      "type": "stat",
+      "variant": "accent",
+      "kicker": "Dato clave",
+      "value": "[00%]",
+      "caption": "[Dato verificable que respalde tu propuesta, explicado en una frase.]",
+      "source": "[Fuente del dato y año]"
+    },
+    {
+      "type": "compare",
+      "title": "Antes y después de *[Servicio principal]*",
+      "left": {
+        "label": "Antes",
+        "items": ["[Situación actual 1]", "[Situación actual 2]", "[Situación actual 3]"]
+      },
+      "right": {
+        "label": "Después",
+        "items": ["[Resultado 1]", "[Resultado 2]", "[Resultado 3]"]
+      }
+    },
+    {
+      "type": "quote",
+      "accent": "#B9AAFF",
+      "text": "[Testimonio real de un cliente, con sus palabras. Úsalo solo con su permiso.]",
+      "author": "[Nombre del cliente]",
+      "role": "[Cargo · Empresa]"
+    },
+    {
+      "type": "cta",
+      "kicker": "Siguiente paso",
+      "title": "¿Quieres *[resultado deseado]*?",
+      "body": "[Una frase con la propuesta de valor de Scalvex.]",
+      "action": "[Agenda una llamada]"
+    }
+  ]
+}
