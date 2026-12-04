@@ -1,12 +1,11 @@
-// Plantilla HTML de factura (A4) con la identidad de Scalvex.
-// Recibe la factura ya calculada (ver scripts/render-invoice.mjs) y los tokens de marca.
+// Plantilla HTML de factura (A4) con la identidad de Scalvex: negro, dorado cepillado y el logo real.
+// Recibe la factura ya calculada (ver scripts/render-invoice.mjs) y los tokens de brand/brand.json.
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /** Texto con marcadores "[pendiente]" resaltados para que no pasen desapercibidos. */
-const val = (s) =>
-  esc(s).replace(/\[([^\]]+)\]/g, '<mark class="todo">[$1]</mark>');
+const val = (s) => esc(s).replace(/\[([^\]]+)\]/g, '<mark class="todo">[$1]</mark>');
 
 const lines = (arr) => (arr ?? []).map((l) => `<span>${val(l)}</span>`).join('');
 
@@ -25,26 +24,12 @@ function party(label, p) {
   </section>`;
 }
 
-function dial() {
-  // Decoración en código: arco con marcas, como en los carruseles.
-  const ticks = [];
-  for (let i = 0; i <= 40; i++) {
-    const a = (85 + i * 3) * (Math.PI / 180);
-    const long = i % 6 === 0;
-    const r1 = 150, r2 = long ? 136 : 143;
-    ticks.push(
-      `<line x1="${(200 + r1 * Math.cos(a)).toFixed(1)}" y1="${(200 + r1 * Math.sin(a)).toFixed(1)}" x2="${(200 + r2 * Math.cos(a)).toFixed(1)}" y2="${(200 + r2 * Math.sin(a)).toFixed(1)}" stroke-width="${long ? 1.6 : 1}"/>`,
-    );
-  }
-  return `<svg class="dial" viewBox="0 0 400 400" aria-hidden="true">
-    <g fill="none" stroke="currentColor">
-      <circle cx="200" cy="200" r="168" stroke-width="1" opacity=".5"/>
-      <circle cx="200" cy="200" r="96" stroke-width="1" opacity=".35"/>
-      ${ticks.join('')}
-    </g>
-  </svg>`;
-}
-
+/**
+ * @param {object} o
+ * @param {object} o.inv     factura calculada
+ * @param {object} o.brand   brand.json
+ * @param {object} o.assets  { fontHrefs[], logo, monogram } (URLs file://)
+ */
 export function invoiceDocument({ inv, brand, assets, money, date }) {
   const c = brand.colors;
   const f = brand.fonts;
@@ -78,14 +63,13 @@ export function invoiceDocument({ inv, brand, assets, money, date }) {
       : '',
   ].join('');
 
+  const pagos = inv.plan?.pagos ?? [{ actual: true }];
   const plan = inv.plan
     ? `<div class="plan">
-        <div class="plan-head"><span class="k">${esc(inv.plan.titulo)}</span><span class="k">${esc(inv.plan.estado)}</span></div>
-        <div class="segs">${inv.plan.pagos.map((p) => `<i class="${p.actual ? 'now' : ''}"></i>`).join('')}</div>
+        <div class="plan-head"><span class="k">${esc(inv.plan.titulo)}</span><span class="k gold">${esc(inv.plan.estado)}</span></div>
+        <div class="segs">${pagos.map((p) => `<i class="${p.actual ? 'on' : ''}"></i>`).join('')}</div>
         <div class="plan-rows">${inv.plan.pagos
-          .map(
-            (p) => `<div class="${p.actual ? 'now' : ''}"><span>${esc(p.texto)}</span><b>${money(p.importe)}</b></div>`,
-          )
+          .map((p) => `<div class="${p.actual ? 'now' : ''}"><span>${esc(p.texto)}</span><b>${money(p.importe)}</b></div>`)
           .join('')}</div>
       </div>`
     : '';
@@ -98,10 +82,14 @@ export function invoiceDocument({ inv, brand, assets, money, date }) {
     ['Concepto', pago.concepto],
   ]
     .filter(([, v]) => v)
-    .map(([k, v]) => `<div class="pay-row"><span class="k">${esc(k)}</span><span class="v mono">${val(v)}</span></div>`)
+    .map(([k, v]) => `<div class="pay-row"><span class="k">${esc(k)}</span><span class="v fig">${val(v)}</span></div>`)
     .join('');
 
   const notes = (inv.notas ?? []).map((n) => `<p>${val(n)}</p>`).join('');
+
+  const brandLogo = assets.logo
+    ? `<img class="logo" src="${assets.logo}" alt="${esc(brand.name)} ${esc(brand.tagline ?? '')}">`
+    : `<div class="logo-text">${esc(brand.name.toUpperCase())}</div>`;
 
   return `<!doctype html>
 <html lang="es">
@@ -112,133 +100,149 @@ ${assets.fontHrefs.map((h) => `<link rel="stylesheet" href="${h}">`).join('\n')}
 <style>
 @page { size: A4; margin: 0; }
 :root {
-  --ink: ${c.bg}; --ink-2: ${c.surface}; --paper: #FFFFFF; --cream: ${c.text};
-  --muted: #6B675F; --muted-light: ${c.muted}; --accent: ${c.accent}; --accent2: ${c.accent2};
-  --line: #E4E0D8;
-  --display: '${f.display.family}', 'Arial Black', sans-serif;
-  --body: '${f.body.family}', 'Helvetica Neue', Arial, sans-serif;
-  --mono: '${f.mono.family}', Menlo, monospace;
+  --black: ${c.bg}; --black-2: ${c.surface}; --cream: ${c.text}; --muted-dark: ${c.muted};
+  --gold: ${c.accent}; --gold-light: ${c.goldLight ?? c.accent2}; --gold-ink: ${c.goldInk ?? c.accent}; --gold-deep: ${c.goldDeep ?? c.accent};
+  --ink: #15120E; --muted: #7D7366; --line: #E7E1D6; --paper: #FFFFFF; --tint: #F7F3EC;
+  --gold-grad: linear-gradient(90deg, var(--gold-deep) 0%, var(--gold) 28%, var(--gold-light) 50%, var(--gold) 72%, var(--gold-deep) 100%);
+  --gold-text: linear-gradient(180deg, var(--gold-light) 0%, var(--gold-light) 18%, var(--gold) 78%, #A8834F 100%);
+  --display: '${f.display.family}', 'Didot', 'Bodoni 72', Georgia, serif;
+  --body: '${f.body.family}', 'Futura', 'Helvetica Neue', Arial, sans-serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: var(--paper); }
 body {
   width: 210mm; height: 297mm; overflow: hidden;
-  font-family: var(--body); font-weight: 420; color: var(--ink);
+  font-family: var(--body); font-weight: 400; color: var(--ink);
   font-size: 9.6pt; line-height: 1.45;
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
 .page { position: relative; width: 210mm; height: 297mm; display: flex; flex-direction: column; }
-.k { font-family: var(--mono); font-weight: 500; font-size: 6.8pt; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.mono { font-family: var(--mono); font-weight: 500; letter-spacing: .02em; }
-mark.todo { background: #FFE3D6; color: #B83A0A; padding: 0 3px; border-radius: 2px; font-weight: 600; }
+.k { font-family: var(--body); font-weight: 500; font-size: 6.6pt; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+.k.gold { color: var(--gold-ink); }
+.fig { font-variant-numeric: tabular-nums lining-nums; letter-spacing: .03em; }
+mark.todo { background: #FBEBD9; color: #9A4A12; padding: 0 3px; border-radius: 2px; font-weight: 600; }
 
-/* Cabecera */
+/* ── Cabecera negra con el logo ── */
 header {
-  position: relative; overflow: hidden; background: var(--ink); color: var(--cream);
-  padding: 13mm 16mm 9mm; display: grid; grid-template-columns: 1fr auto; gap: 8mm; align-items: end;
+  position: relative; overflow: hidden; background: var(--black); color: var(--cream);
+  padding: 12mm 16mm 0; height: 60mm; display: flex; flex-direction: column;
 }
-header::after {
+header::before {
   content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(60% 120% at 100% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);
+  background:
+    radial-gradient(55% 90% at 78% 30%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 70%),
+    radial-gradient(40% 60% at 8% 110%, color-mix(in srgb, var(--gold) 8%, transparent), transparent 70%);
 }
-.dial { position: absolute; width: 96mm; right: -34mm; top: -44mm; color: var(--accent); opacity: .28; z-index: 0; }
-header > * { position: relative; z-index: 1; }
-.wordmark { font-family: var(--display); font-weight: 800; font-stretch: ${f.display.stretch ?? '100%'}; font-size: 31pt; letter-spacing: .02em; line-height: .9; display: flex; align-items: flex-end; gap: 2.2mm; }
-.wordmark i { display: inline-block; width: 2.6mm; height: 2.6mm; background: var(--accent); margin-bottom: 1.1mm; }
-.issuer-line { margin-top: 4mm; font-family: var(--mono); font-size: 7pt; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-light); }
+.monogram { position: absolute; right: -24mm; top: -12mm; height: 80mm; opacity: .1; pointer-events: none; }
+.head-row { position: relative; z-index: 1; flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 10mm; }
+.logo { width: 78mm; display: block; }
+.logo-text { font-family: var(--body); font-size: 28pt; letter-spacing: .32em; color: var(--gold); }
+.issuer-line { margin-top: 3.2mm; padding-left: 1mm; font-size: 6.8pt; letter-spacing: .26em; text-transform: uppercase; color: var(--muted-dark); }
 .doc-id { text-align: right; }
-.doc-id .label { font-family: var(--mono); font-size: 7.4pt; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: var(--accent); }
-.doc-id .num { font-family: var(--display); font-weight: 760; font-stretch: ${f.display.stretch ?? '100%'}; font-size: 27pt; line-height: 1; margin-top: 2mm; letter-spacing: -.01em; }
-.band-foot { grid-column: 1 / -1; display: flex; gap: 1.4mm; margin-top: 3mm; }
-.band-foot i { height: 1.2mm; flex: 1; background: color-mix(in srgb, var(--cream) 16%, transparent); }
-.band-foot i.on { background: var(--accent); }
+.doc-id .label { font-size: 7.2pt; font-weight: 500; letter-spacing: .5em; margin-right: -.5em; text-transform: uppercase; color: var(--gold); }
+.doc-id .num {
+  font-family: var(--display); font-weight: 600; font-size: 27pt; line-height: 1.05; margin-top: 2.4mm;
+  background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent;
+  font-variant-numeric: lining-nums;
+}
+.doc-id .num .no { font-family: var(--body); font-weight: 400; font-size: 11pt; letter-spacing: .12em; margin-right: 2.4mm; vertical-align: .55em; -webkit-text-fill-color: var(--gold); }
+.band-foot { position: relative; z-index: 1; display: flex; gap: 1.6mm; padding: 0 0 7mm; }
+.band-foot i { height: .7mm; flex: 1; background: color-mix(in srgb, var(--cream) 14%, transparent); }
+.band-foot i.on { background: var(--gold-grad); }
 
-main { flex: 1; padding: 8mm 16mm 0; display: flex; flex-direction: column; gap: 7mm; }
+main { flex: 1; padding: 8mm 16mm 0; display: flex; flex-direction: column; gap: 6.5mm; }
 
-/* Metadatos */
-.meta { display: grid; grid-template-columns: 1fr 1fr 1.15fr 1.55fr; border-top: 1.4px solid var(--ink); border-bottom: 1px solid var(--line); }
-.meta-cell { padding: 3mm 3mm 3.2mm 0; display: flex; flex-direction: column; gap: 1.2mm; }
+/* ── Metadatos ── */
+.meta { position: relative; display: grid; grid-template-columns: 1fr 1fr 1.15fr 1.55fr; border-bottom: 1px solid var(--line); }
+.meta::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1.2px; background: var(--gold-grad); }
+.meta-cell { padding: 3.2mm 3mm 3.2mm 0; display: flex; flex-direction: column; gap: 1.3mm; }
 .meta-cell + .meta-cell { padding-left: 3.5mm; border-left: 1px solid var(--line); }
-.meta-cell .v { font-weight: 560; font-size: 9.4pt; line-height: 1.3; }
+.meta-cell .v { font-weight: 500; font-size: 9.6pt; line-height: 1.3; }
 
-/* Partes */
+/* ── Partes ── */
 .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
-.party { padding: 4.5mm 5mm 5mm; background: #F6F4EF; border-radius: 1.6mm; }
-.tag { display: inline-flex; align-items: center; gap: 1.6mm; font-family: var(--mono); font-size: 6.6pt; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink); border: 1px solid #D6D1C6; padding: .8mm 2.4mm; border-radius: 99px; }
-.tag i { width: 1.5mm; height: 1.5mm; border-radius: 50%; background: var(--accent); }
-.party h3 { font-family: var(--display); font-weight: 700; font-stretch: ${f.display.stretch ?? '100%'}; font-size: 12.6pt; line-height: 1.15; margin-top: 3.2mm; letter-spacing: -.005em; }
+.party { position: relative; padding: 4.8mm 5mm 5mm; background: var(--tint); border-radius: 1.2mm; }
+.party::before { content: ''; position: absolute; left: 5mm; right: 5mm; top: 0; height: .6mm; background: var(--gold-grad); opacity: .9; }
+.tag { display: inline-flex; align-items: center; gap: 1.8mm; font-size: 6.4pt; font-weight: 500; letter-spacing: .26em; text-transform: uppercase; color: var(--gold-ink); }
+.tag i { width: 3.4mm; height: .5mm; background: var(--gold); }
+.party h3 { font-family: var(--display); font-weight: 600; font-size: 13pt; line-height: 1.18; margin-top: 2.8mm; text-wrap: balance; }
 .trade { font-size: 8.8pt; color: var(--muted); margin-top: .6mm; }
 address { font-style: normal; margin-top: 2.2mm; display: flex; flex-direction: column; font-size: 9pt; }
+.contact { margin-top: 1.2mm; display: flex; flex-direction: column; font-size: 8.8pt; color: var(--muted); }
 .ids { margin-top: 2.6mm; display: grid; gap: .6mm; }
 .id { display: flex; gap: 2mm; align-items: baseline; }
 .id .k { min-width: 15mm; }
-.id .v { font-family: var(--mono); font-size: 8.4pt; font-weight: 500; }
-.contact { margin-top: 1.4mm; display: flex; flex-direction: column; font-size: 8.8pt; color: var(--muted); }
+.id .v { font-size: 9pt; font-weight: 500; font-variant-numeric: tabular-nums lining-nums; letter-spacing: .04em; }
 .attn { margin-top: 2.2mm; font-size: 8.6pt; color: var(--muted); }
 
-/* Conceptos */
+/* ── Conceptos ── */
 table { width: 100%; border-collapse: collapse; }
-thead th { text-align: left; padding: 0 0 2mm; border-bottom: 1.4px solid var(--ink); }
+thead th { text-align: left; padding: 0 0 2.2mm; border-bottom: 1px solid var(--ink); }
 thead th.num { text-align: right; }
 tbody td { padding: 4mm 0; vertical-align: top; border-bottom: 1px solid var(--line); }
-td.n { width: 9mm; font-family: var(--mono); font-size: 8pt; color: var(--accent); font-weight: 600; padding-top: 4.4mm; }
-td.desc strong { font-family: var(--display); font-weight: 700; font-stretch: ${f.display.stretch ?? '100%'}; font-size: 11pt; line-height: 1.2; display: block; }
+td.n { width: 9mm; font-family: var(--display); font-size: 10pt; color: var(--gold-ink); font-weight: 600; padding-top: 4.1mm; }
+td.desc strong { font-family: var(--display); font-weight: 600; font-size: 11.4pt; line-height: 1.2; display: block; text-wrap: balance; }
 td.desc p { margin-top: 1.6mm; color: var(--muted); font-size: 8.8pt; max-width: 98mm; }
-td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-td.num { padding-left: 5mm; padding-top: 4.4mm; font-size: 9.4pt; }
+td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+td.num { padding-left: 5mm; padding-top: 4.4mm; font-size: 9.6pt; }
 td.amt { font-weight: 600; }
 col.c-q { width: 13mm; } col.c-p { width: 26mm; } col.c-a { width: 28mm; }
 
-/* Resumen */
+/* ── Resumen ── */
 .summary { display: grid; grid-template-columns: 1fr 72mm; gap: 8mm; align-items: start; }
 .totals .row { display: flex; justify-content: space-between; gap: 4mm; padding: 2.2mm 0; border-bottom: 1px solid var(--line); font-size: 9.2pt; }
-.totals .row b { font-weight: 560; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.grand { margin-top: 3.2mm; background: var(--ink); color: var(--cream); border-radius: 1.6mm; padding: 4mm 5mm 4.4mm; position: relative; overflow: hidden; }
-.grand::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1.4mm; background: var(--accent); }
-.grand .k { color: var(--accent); }
-.grand .amount { font-family: var(--display); font-weight: 760; font-stretch: ${f.display.stretch ?? '100%'}; font-size: 24pt; line-height: 1; margin-top: 2mm; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-.grand .due { margin-top: 2mm; font-size: 8pt; color: var(--muted-light); }
+.totals .row b { font-weight: 500; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.grand { position: relative; overflow: hidden; margin-top: 3.4mm; background: var(--black); color: var(--cream); border-radius: 1.2mm; padding: 4.4mm 5mm 4.6mm; }
+.grand::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: .8mm; background: var(--gold-grad); }
+.grand::after { content: ''; position: absolute; inset: 0; background: radial-gradient(80% 120% at 100% 0%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 70%); pointer-events: none; }
+.grand .k { color: var(--gold); }
+.grand .amount {
+  position: relative; z-index: 1; font-family: var(--display); font-weight: 600; font-size: 26pt; line-height: 1.05; margin-top: 2mm;
+  font-variant-numeric: lining-nums;
+  background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.grand .due { position: relative; z-index: 1; margin-top: 1.6mm; font-size: 8pt; letter-spacing: .04em; color: var(--muted-dark); }
 
-.plan { border: 1px solid var(--line); border-radius: 1.6mm; padding: 3.6mm 4.4mm; }
+.plan { margin-top: 4mm; border: 1px solid var(--line); border-radius: 1.2mm; padding: 3.6mm 4.4mm; }
 .plan-head { display: flex; justify-content: space-between; gap: 3mm; white-space: nowrap; }
-.nowrap { white-space: nowrap; }
 .segs { display: flex; gap: 1.2mm; margin: 2.4mm 0 2.6mm; }
-.segs i { flex: 1; height: 1.1mm; background: var(--line); }
-.segs i.now { background: var(--accent); }
+.segs i { flex: 1; height: .7mm; background: var(--line); }
+.segs i.on { background: var(--gold-grad); }
 .plan-rows > div { display: flex; justify-content: space-between; gap: 4mm; font-size: 8.8pt; color: var(--muted); padding: .5mm 0; }
-.plan-rows > div.now { color: var(--ink); font-weight: 560; }
-.plan-rows b { font-weight: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plan-rows > div.now { color: var(--ink); font-weight: 500; }
+.plan-rows b { font-weight: inherit; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
 
+.vat { position: relative; background: var(--tint); padding: 3.6mm 4.6mm 3.8mm 5.6mm; border-radius: 1.2mm; overflow: hidden; }
+.vat::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: .9mm; background: linear-gradient(180deg, var(--gold-light), var(--gold) 45%, var(--gold-deep)); }
+.vat strong { display: block; font-family: var(--display); font-weight: 600; font-size: 11pt; margin: 1.2mm 0 1.2mm; }
+.vat p { font-size: 8.2pt; color: #4E473D; }
 .pay { margin-top: 4.5mm; }
-.pay h4, .vat h4 { margin-bottom: 2mm; }
+.pay h4 { margin-bottom: 2mm; }
 .pay-row { display: grid; grid-template-columns: 22mm 1fr; gap: 2mm; padding: 1mm 0; align-items: baseline; }
-.pay-row .v { font-size: 8.8pt; }
-
-.vat { border-left: 1.4mm solid var(--accent); background: #FFF4EE; padding: 3.4mm 4.4mm 3.6mm; border-radius: 0 1.6mm 1.6mm 0; }
-.vat strong { display: block; font-family: var(--display); font-weight: 700; font-stretch: ${f.display.stretch ?? '100%'}; font-size: 10.4pt; margin-bottom: 1.2mm; }
-.vat p { font-size: 8.2pt; color: #4A463F; }
+.pay-row .v { font-size: 9.2pt; font-weight: 500; }
 .notes p { font-size: 8pt; color: var(--muted); }
 
 footer { padding: 5mm 16mm 9mm; }
-footer .rule { display: flex; gap: 1.2mm; margin-bottom: 3mm; }
-footer .rule i { height: .5mm; flex: 1; background: var(--line); }
-footer .rule i:first-child { flex: 0 0 14mm; background: var(--accent); }
-footer .row { display: flex; justify-content: space-between; gap: 6mm; font-family: var(--mono); font-size: 6.6pt; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
+footer .rule { height: .5mm; margin-bottom: 3mm; background: linear-gradient(90deg, var(--gold-deep), var(--gold) 12%, var(--gold-light) 20%, var(--line) 34%, var(--line)); }
+footer .row { display: flex; justify-content: space-between; gap: 6mm; font-size: 6.4pt; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
+.nowrap { white-space: nowrap; }
 </style>
 </head>
 <body>
 <div class="page">
   <header>
-    ${dial()}
-    <div>
-      <div class="wordmark">${esc(brand.name.toUpperCase())}<i></i></div>
-      <div class="issuer-line">${val(inv.emisor.nombre)} · ${esc(inv.emisor.tipo ?? '')}</div>
+    ${assets.monogram ? `<img class="monogram" src="${assets.monogram}" alt="">` : ''}
+    <div class="head-row">
+      <div>
+        ${brandLogo}
+        <div class="issuer-line">${val(inv.emisor.nombre)} · ${esc(inv.emisor.tipo ?? '')}</div>
+      </div>
+      <div class="doc-id">
+        <div class="label">${esc(inv.titulo ?? 'Factura')}</div>
+        <div class="num"><span class="no">N.º</span>${val(inv.numero)}</div>
+      </div>
     </div>
-    <div class="doc-id">
-      <div class="label">${esc(inv.titulo ?? 'Factura')}</div>
-      <div class="num">N.º ${val(inv.numero)}</div>
-    </div>
-    <div class="band-foot">${(inv.plan?.pagos ?? [{ actual: true }]).map((p) => `<i class="${p.actual ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="band-foot">${pagos.map((p) => `<i class="${p.actual ? 'on' : ''}"></i>`).join('')}</div>
   </header>
 
   <main>
@@ -259,7 +263,7 @@ footer .row { display: flex; justify-content: space-between; gap: 6mm; font-fami
 
     <div class="summary">
       <div>
-        ${inv.iva.mencion ? `<div class="vat"><h4 class="k">Régimen de IVA</h4><strong>${esc(inv.iva.mencion)}</strong><p>${val(inv.iva.nota ?? '')}</p></div>` : ''}
+        ${inv.iva.mencion ? `<div class="vat"><span class="k gold">Régimen de IVA</span><strong>${esc(inv.iva.mencion)}</strong><p>${val(inv.iva.nota ?? '')}</p></div>` : ''}
         <div class="pay"><h4 class="k">Datos de pago</h4>${payRows}</div>
         ${notes ? `<div class="notes" style="margin-top:3mm">${notes}</div>` : ''}
       </div>
@@ -270,15 +274,15 @@ footer .row { display: flex; justify-content: space-between; gap: 6mm; font-fami
           <div class="amount">${money(inv.total)}</div>
           <div class="due">Vence el ${esc(date(inv.fechaVencimiento))}</div>
         </div>
-        ${plan ? `<div style="margin-top:4mm">${plan}</div>` : ''}
+        ${plan}
       </div>
     </div>
   </main>
 
   <footer>
-    <div class="rule"><i></i><i></i></div>
+    <div class="rule"></div>
     <div class="row">
-      <span>${esc(brand.name.toUpperCase())} · ${val(inv.emisor.nombre)}${(inv.emisor.ids ?? []).map((id) => ` · ${esc(id.label)} ${val(id.value)}`).join('')}</span>
+      <span>${esc(brand.name.toUpperCase())}${brand.tagline ? ` ${esc(brand.tagline)}` : ''} · ${val(inv.emisor.nombre)}${(inv.emisor.ids ?? []).map((id) => ` · ${esc(id.label)} ${val(id.value)}`).join('')}</span>
       <span class="nowrap">${esc(inv.titulo ?? 'Factura')} ${val(inv.numero)} · Pág. 1/1</span>
     </div>
   </footer>

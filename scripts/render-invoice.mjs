@@ -91,8 +91,22 @@ for (const [role, font] of Object.entries(brand.fonts ?? {})) {
   if (!font?.package) continue;
   const css = path.join(ROOT, 'node_modules', font.package, font.css ?? 'index.css');
   if (!existsSync(css)) fail(`No se encuentra la fuente ${font.package} (fonts.${role}). Ejecuta "npm install".`);
-  fontHrefs.push(pathToFileURL(css).href);
+  const href = pathToFileURL(css).href;
+  if (!fontHrefs.includes(href)) fontHrefs.push(href);
 }
+
+// Logos (PNG con transparencia, para la cabecera oscura).
+const assetUrl = (rel) => {
+  if (!rel) return null;
+  const p = path.join(ROOT, rel);
+  if (!existsSync(p)) {
+    console.warn(`⚠ No existe ${rel}; se omite.`);
+    return null;
+  }
+  return pathToFileURL(p).href;
+};
+const logo = assetUrl(brand.logo);
+const monogram = assetUrl(brand.monogram);
 
 // ---------- Render ----------
 const outDir = path.join(ROOT, 'out/facturas');
@@ -101,7 +115,7 @@ await mkdir(buildDir, { recursive: true });
 
 const slug = String(inv.numero).replace(/[^\w.-]+/g, '-');
 const htmlPath = path.join(buildDir, `${slug}.html`);
-await writeFile(htmlPath, invoiceDocument({ inv, brand, assets: { fontHrefs }, money, date }));
+await writeFile(htmlPath, invoiceDocument({ inv, brand, assets: { fontHrefs, logo, monogram }, money, date }));
 
 const browser = await chromium.launch();
 try {

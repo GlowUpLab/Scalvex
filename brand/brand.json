@@ -1,35 +1,46 @@
 {
-  "_note": "PLACEHOLDER — Identidad provisional. Paleta, tipografías, logo, handle y footer son temporales hasta recibir la marca real de Scalvex (productos, colores, logo y tono). Sustituye estos valores; el motor no necesita cambios.",
+  "_note": "Identidad Scalvex · Digital Solutions. Negro y dorado cepillado tomados de la imagen de marca; logos recortados de esa imagen (PNG con transparencia, pensados para fondo oscuro). Tipografías elegidas para acompañar al logo: Bodoni Moda (como el monograma S) y Jost (como el rótulo espaciado).",
   "name": "Scalvex",
+  "tagline": "Digital Solutions",
   "handle": "@scalvex",
   "footer": "[tusitio.com]",
-  "logo": "brand/logo.svg",
+  "logo": "brand/logo-wordmark.png",
+  "logoFull": "brand/logo-full.png",
+  "monogram": "brand/logo-monogram.png",
+  "services": [
+    "Webs premium",
+    "NFC",
+    "Marketing",
+    "Automatización"
+  ],
   "lang": "es",
   "colors": {
-    "bg": "#0E0E11",
-    "surface": "#1A1A1F",
-    "text": "#F2EEE6",
-    "muted": "#9A958C",
-    "accent": "#FF5B22",
-    "accent2": "#B9AAFF"
+    "bg": "#0B0A09",
+    "surface": "#171411",
+    "text": "#EFE6D2",
+    "muted": "#8F8473",
+    "accent": "#BC9460",
+    "accent2": "#E6D3A3",
+    "goldInk": "#8A6A3F",
+    "goldDeep": "#6B4A28",
+    "goldLight": "#F6EBCB"
   },
   "fonts": {
     "display": {
-      "family": "Bricolage Grotesque Variable",
-      "package": "@fontsource-variable/bricolage-grotesque",
-      "css": "standard.css",
-      "weight": 760,
-      "stretch": "86%"
+      "family": "Bodoni Moda Variable",
+      "package": "@fontsource-variable/bodoni-moda",
+      "css": "opsz.css",
+      "weight": 600
     },
     "body": {
-      "family": "Instrument Sans Variable",
-      "package": "@fontsource-variable/instrument-sans",
-      "css": "standard.css",
-      "weight": 420
+      "family": "Jost Variable",
+      "package": "@fontsource-variable/jost",
+      "css": "index.css",
+      "weight": 400
     },
     "mono": {
-      "family": "JetBrains Mono Variable",
-      "package": "@fontsource-variable/jetbrains-mono",
+      "family": "Jost Variable",
+      "package": "@fontsource-variable/jost",
       "css": "index.css",
       "weight": 500
     }
