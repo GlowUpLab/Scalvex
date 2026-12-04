@@ -19,6 +19,7 @@ function party(label, p) {
     <h3>${val(p.nombre)}</h3>
     ${p.comercial ? `<div class="trade">${val(p.comercial)}</div>` : ''}
     <address>${lines(p.direccion)}</address>
+    ${p.contacto?.length ? `<div class="contact">${lines(p.contacto)}</div>` : ''}
     <div class="ids">${ids}</div>
     ${p.atencion ? `<div class="attn">A la atención de ${val(p.atencion)}</div>` : ''}
   </section>`;
@@ -172,6 +173,7 @@ address { font-style: normal; margin-top: 2.2mm; display: flex; flex-direction: 
 .id { display: flex; gap: 2mm; align-items: baseline; }
 .id .k { min-width: 15mm; }
 .id .v { font-family: var(--mono); font-size: 8.4pt; font-weight: 500; }
+.contact { margin-top: 1.4mm; display: flex; flex-direction: column; font-size: 8.8pt; color: var(--muted); }
 .attn { margin-top: 2.2mm; font-size: 8.6pt; color: var(--muted); }
 
 /* Conceptos */
