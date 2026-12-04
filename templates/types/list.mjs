@@ -12,7 +12,7 @@ export default function list(s) {
     </div>
     <ol class="bullets">
       ${s.bullets
-        .map((b, i) => `<li><span class="b-idx">${pad2(i + 1)}</span><span class="b-text">${rich(b)}</span></li>`)
+        .map((b, i) => `<li><span class="b-idx metal">${pad2(i + 1)}</span><span class="b-text">${rich(b)}</span></li>`)
         .join('')}
     </ol>
   </div>`;

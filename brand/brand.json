@@ -30,6 +30,7 @@
       "family": "Bodoni Moda Variable",
       "package": "@fontsource-variable/bodoni-moda",
       "css": "opsz.css",
+      "italic": "opsz-italic.css",
       "weight": 600
     },
     "body": {

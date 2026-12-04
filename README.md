@@ -14,4 +14,5 @@ npm run carousel -- _example      # → out/carousels/_example/
 
 Guía completa (crear carruseles, tipos de slide, marca): [docs/CAROUSELS.md](docs/CAROUSELS.md).
 
-> La identidad de `brand/` (colores, tipografías, logo, handle) es provisional.
+> La identidad de `brand/` es la real de Scalvex (negro y dorado, Bodoni Moda + Jost, logo y monograma).
+> La web del pie (`[tusitio.com]`) sigue siendo un marcador; confirma también el handle.

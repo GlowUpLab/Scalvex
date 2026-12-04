@@ -7,7 +7,7 @@ export default function point(s, ctx) {
   const number = s.number ?? pad2(ctx.index - 1);
   return `
   <div class="layout point">
-    <div class="point-num display" data-fit-line data-bleed><span>${esc(number)}</span></div>
+    <div class="point-num display" data-fit-line data-bleed><span class="metal">${esc(number)}</span></div>
     <div class="point-main">
       ${kicker(s.kicker)}
       <h2 class="title display">${rich(s.title)}</h2>

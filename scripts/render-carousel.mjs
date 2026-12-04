@@ -93,6 +93,27 @@ function contrast(a, b) {
   return (l1 + 0.05) / (l2 + 0.05);
 }
 
+const toHex = (rgb) => '#' + rgb.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+
+/** Mezcla dos colores hex: t = 0 → a, t = 1 → b. */
+function mixHex(a, b, t) {
+  const [x, y] = [parseHex(a), parseHex(b)];
+  if (!x || !y) return a;
+  return toHex(x.map((v, i) => v + (y[i] - v) * t));
+}
+
+/**
+ * Tonos del metal (oscuro, tinta y brillo) derivados de un acento. Se usan cuando la marca no
+ * los define o cuando un carrusel / slide cambia el acento, para que los degradados sigan al color.
+ */
+function metalTones(accent) {
+  return {
+    goldDeep: mixHex(accent, '#000000', 0.43),
+    goldInk: mixHex(accent, '#000000', 0.27),
+    goldLight: mixHex(accent, '#FFFFFF', 0.78),
+  };
+}
+
 /** Elige el color de texto con más contraste sobre `accent` (prioriza colores de la marca). */
 function onAccentFor(accent, colors) {
   const a = parseHex(accent);
@@ -142,9 +163,13 @@ async function fontStylesheets(fonts, buildDir) {
     if (font.package) {
       const dir = findPackageDir(font.package);
       if (!dir) fail(`No se encuentra la fuente ${font.package} (fonts.${role}). Ejecuta "npm install".`);
-      const css = path.join(dir, font.css ?? 'index.css');
-      if (!existsSync(css)) fail(`No existe ${rel(css)} (fonts.${role}.css)`);
-      if (!hrefs.includes(fileUrl(css))) hrefs.push(fileUrl(css));
+      // "italic": hoja opcional con la cursiva real (p. ej. opsz-italic.css); sin ella el navegador la simula.
+      for (const [key, sheet] of [['css', font.css ?? 'index.css'], ['italic', font.italic]]) {
+        if (!sheet) continue;
+        const css = path.join(dir, sheet);
+        if (!existsSync(css)) fail(`No existe ${rel(css)} (fonts.${role}.${key})`);
+        if (!hrefs.includes(fileUrl(css))) hrefs.push(fileUrl(css));
+      }
     } else if (Array.isArray(font.files)) {
       // Fuentes propias de la marca: [{ "path": "brand/fonts/X.woff2", "weight": "400 800", "style": "normal" }]
       for (const f of font.files) {
@@ -162,22 +187,49 @@ async function fontStylesheets(fonts, buildDir) {
   return hrefs;
 }
 
-async function logoHtml(brand) {
-  if (!brand.logo) return `<span class="display" style="font-size:30px">${brand.name}</span>`;
+const MIME = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml' };
+
+/** Imagen de la marca como data URI (las máscaras CSS no cargan file:// entre archivos). */
+async function dataUri(p) {
+  const mime = MIME[path.extname(p).toLowerCase()] ?? 'application/octet-stream';
+  return `data:${mime};base64,${(await readFile(p)).toString('base64')}`;
+}
+
+/**
+ * Logo de la cabecera. Devuelve { html, mask }:
+ *  - SVG: en línea, así hereda currentColor y se adapta solo a cada variante.
+ *  - PNG/WebP (p. ej. el logo dorado sobre transparente): <img> tal cual sobre fondo oscuro, y
+ *    `mask` (data URI) para que en las variantes clara y de acento se pinte con los colores de la
+ *    marca en vez de desaparecer sobre el fondo.
+ */
+async function logoAsset(brand) {
+  const fallback = { html: `<span class="display logo-text">${brand.name}</span>`, mask: null };
+  if (!brand.logo) return fallback;
   const p = path.resolve(ROOT, brand.logo);
   if (!existsSync(p)) {
     console.warn(`⚠ Logo no encontrado (${brand.logo}); se usa el nombre de la marca.`);
-    return `<span class="display" style="font-size:30px">${brand.name}</span>`;
+    return fallback;
   }
   if (p.toLowerCase().endsWith('.svg')) {
-    // SVG en línea: así puede usar currentColor y las fuentes de la página.
-    return (await readFile(p, 'utf8'))
+    const html = (await readFile(p, 'utf8'))
       .replace(/<\?xml[\s\S]*?\?>/g, '')
       .replace(/<!DOCTYPE[\s\S]*?>/gi, '')
       .replace(/<!--[\s\S]*?-->/g, '')
       .trim();
+    return { html, mask: null };
   }
-  return `<img src="${fileUrl(p)}" alt="${brand.name}">`;
+  return { html: `<img src="${fileUrl(p)}" alt="${brand.name}">`, mask: await dataUri(p) };
+}
+
+/** Monograma para la marca de agua de portada y cierre (opcional: brand.monogram). */
+async function monogramAsset(brand) {
+  if (!brand.monogram) return null;
+  const p = path.resolve(ROOT, brand.monogram);
+  if (!existsSync(p)) {
+    console.warn(`⚠ Monograma no encontrado (${brand.monogram}); se omite la marca de agua.`);
+    return null;
+  }
+  return dataUri(p);
 }
 
 async function loadTypes() {
@@ -254,14 +306,24 @@ async function main() {
     if (!colors[k]) fail(`Falta colors.${k} en brand/brand.json`);
   }
   colors.onAccent = colors.onAccent ?? onAccentFor(colors.accent, colors);
+  // Tonos del metal: los de la marca, salvo que el carrusel cambie el acento sin indicarlos.
+  const accentOverridden = spec.colors?.accent && spec.colors.accent !== brand.colors.accent;
+  const derived = metalTones(colors.accent);
+  for (const k of Object.keys(derived)) {
+    if (spec.colors?.[k]) continue;
+    if (accentOverridden || !colors[k]) colors[k] = derived[k];
+  }
 
   const buildRoot = path.join(ROOT, 'out', '.build', slug);
   await mkdir(buildRoot, { recursive: true });
+  const logo = await logoAsset(brand);
   const assets = {
     cssHref: fileUrl(path.join(ROOT, 'templates', 'slide.css')),
     fitHref: fileUrl(path.join(ROOT, 'templates', 'fit.js')),
     fontHrefs: await fontStylesheets(fonts, buildRoot),
-    logoHtml: await logoHtml(brand),
+    logoHtml: logo.html,
+    logoMask: logo.mask,
+    monogram: await monogramAsset(brand),
   };
 
   const total = spec.slides.length;
@@ -310,7 +372,10 @@ async function main() {
         const ctx = { brand, labels: brand.labels, index, total, format };
         let slideStyle = '';
         if (slide.accent) {
-          slideStyle = `--c-accent: ${slide.accent}; --c-on-accent: ${slide.onAccent ?? onAccentFor(slide.accent, colors)};`;
+          const t = parseHex(slide.accent) ? metalTones(slide.accent) : null;
+          slideStyle =
+            `--c-accent: ${slide.accent}; --c-on-accent: ${slide.onAccent ?? onAccentFor(slide.accent, colors)};` +
+            (t ? ` --c-gold-deep: ${t.goldDeep}; --c-gold-ink: ${t.goldInk}; --c-gold-light: ${t.goldLight};` : '');
         }
         const html = slideDocument({
           brand,

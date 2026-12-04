@@ -19,8 +19,11 @@
     const families = ['--font-display', '--font-body', '--font-mono']
       .map((v) => css.getPropertyValue(v).split(',')[0].trim())
       .filter(Boolean);
+    // Redonda y cursiva (los resaltados de los titulares van en cursiva).
     await Promise.all(
-      families.flatMap((f) => ['400', '700'].map((w) => document.fonts.load(`${w} 64px ${f}`, text).catch(() => {}))),
+      families.flatMap((f) =>
+        ['400', '700', 'italic 400', 'italic 700'].map((w) => document.fonts.load(`${w} 64px ${f}`, text).catch(() => {})),
+      ),
     );
     await document.fonts.ready;
   } catch (e) {

@@ -6,7 +6,7 @@ export const required = ['text'];
 export default function quote(s) {
   return `
   <div class="layout quote">
-    <div class="quote-mark display" aria-hidden="true" data-bleed>“</div>
+    <div class="quote-mark display" aria-hidden="true" data-bleed><span class="metal">“</span></div>
     <blockquote class="quote-text display">${rich(s.text)}</blockquote>
     ${when(
       s.author,

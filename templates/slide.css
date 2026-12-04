@@ -3,6 +3,10 @@
   Los tokens de marca (--c-*, --font-*) y de formato (--w, --h, --pad-*, --ts, --gap)
   los inyecta scripts/render-carousel.mjs a partir de brand/brand.json.
 
+  Identidad: negro profundo y dorado cepillado. Titulares en la display de la marca (Bodoni),
+  etiquetas en versalitas muy espaciadas, filetes finos y degradados de metal. Ningún color
+  está escrito aquí: todo se deriva de los tokens (white/black solo como operandos de mezcla).
+
   Escalado de tipografía:  font-size = base × --ts (formato) × --fit (auto-ajuste)
   --fit lo calcula templates/fit.js para que el texto nunca desborde su caja.
 */
@@ -39,16 +43,33 @@ body {
   --bg: var(--c-bg);
   --surface: var(--c-surface);
   --text: var(--c-text);
+  /* Texto de lectura: crema algo apagado (más cálido y legible que el gris de --muted). */
+  --soft: color-mix(in srgb, var(--c-text) 80%, var(--c-bg));
   --muted: var(--c-muted);
   --accent: var(--c-accent);
   --accent2: var(--c-accent2);
   --on-accent: var(--c-on-accent);
-  --hl: var(--accent);
-  --line: color-mix(in srgb, var(--text) 13%, transparent);
-  --line-strong: color-mix(in srgb, var(--text) 26%, transparent);
-  --line-faint: color-mix(in srgb, var(--text) 5.5%, transparent);
-  --glow: color-mix(in srgb, var(--hl) 26%, transparent);
-  --grain-opacity: 0.06;
+
+  /* Metal: tonos alto / medio / bajo con los que se pintan cifras, filetes, arcos y degradados. */
+  --metal-hi: var(--c-gold-light);
+  --metal-mid: var(--c-accent);
+  --metal-lo: var(--c-gold-deep);
+  /* Degradado horizontal de filete (como el de la factura) y vertical para texto. */
+  --rule: linear-gradient(90deg, var(--metal-lo) 0%, var(--metal-mid) 28%, var(--metal-hi) 50%, var(--metal-mid) 72%, var(--metal-lo) 100%);
+  --metal-text: linear-gradient(180deg, var(--metal-hi) 0%, var(--accent2) 24%, var(--metal-mid) 70%, color-mix(in srgb, var(--metal-mid) 76%, var(--metal-lo)) 100%);
+
+  --hl: var(--c-accent); /* acento sólido: iconos, puntos, marcas activas */
+  --label: var(--c-accent); /* etiquetas en versalitas */
+  --line: color-mix(in srgb, var(--text) 11%, transparent);
+  --line-strong: color-mix(in srgb, var(--text) 22%, transparent);
+  --line-gold: color-mix(in srgb, var(--c-accent) 42%, transparent);
+  --glow: color-mix(in srgb, var(--c-accent) 15%, transparent);
+  --grain-opacity: 0.07;
+  --wm-paint: linear-gradient(150deg, var(--metal-hi), var(--metal-mid) 45%, var(--metal-lo));
+  --wm-opacity: 0.1;
+  --logo-paint: var(--rule);
+  --btn-bg: var(--rule);
+  --btn-fg: var(--c-bg);
 
   position: relative;
   width: var(--w);
@@ -61,27 +82,65 @@ body {
   color: var(--text);
 }
 
-/* Variante clara: invierte fondo y texto de la marca. */
+/* Variante clara: papel marfil cálido, texto negro de la marca y dorado tinta. */
 .slide.v-light {
-  --bg: var(--c-text);
+  --bg: color-mix(in srgb, var(--c-text) 64%, white);
+  --surface: var(--c-text);
   --text: var(--c-bg);
-  --surface: color-mix(in srgb, var(--c-bg) 6%, var(--c-text));
-  --muted: color-mix(in srgb, var(--c-bg) 64%, var(--c-text));
-  --glow: color-mix(in srgb, var(--hl) 16%, transparent);
+  --soft: color-mix(in srgb, var(--c-bg) 80%, var(--c-muted));
+  --muted: color-mix(in srgb, var(--c-muted) 60%, var(--c-bg));
+  --metal-hi: color-mix(in srgb, var(--c-accent) 55%, var(--c-gold-ink));
+  --metal-mid: var(--c-gold-ink);
+  --metal-lo: var(--c-gold-deep);
+  --rule: linear-gradient(90deg, var(--metal-lo) 0%, var(--metal-mid) 30%, var(--c-accent) 50%, var(--metal-mid) 70%, var(--metal-lo) 100%);
+  --metal-text: linear-gradient(180deg, var(--metal-hi) 0%, var(--metal-mid) 52%, var(--metal-lo) 100%);
+  --hl: var(--c-gold-ink);
+  --label: var(--c-gold-ink);
+  --line: color-mix(in srgb, var(--text) 12%, transparent);
+  --line-strong: color-mix(in srgb, var(--text) 24%, transparent);
+  --line-gold: color-mix(in srgb, var(--c-gold-ink) 50%, transparent);
+  --glow: color-mix(in srgb, var(--c-accent) 11%, transparent);
   --grain-opacity: 0.05;
+  --wm-paint: linear-gradient(150deg, var(--c-accent), var(--c-gold-deep));
+  --wm-opacity: 0.13;
+  --btn-bg: var(--c-bg);
+  --btn-fg: var(--c-gold-light);
 }
 
-/* Variante acento: fondo de color de acento, texto con contraste automático. */
+/* Variante acento: panel de oro cepillado con texto negro (contraste calculado: --c-on-accent). */
 .slide.v-accent {
   --bg: var(--c-accent);
+  --surface: color-mix(in srgb, var(--c-on-accent) 7%, var(--c-accent));
   --text: var(--c-on-accent);
-  --hl: var(--c-on-accent);
-  --surface: color-mix(in srgb, var(--c-on-accent) 9%, var(--c-accent));
+  --soft: color-mix(in srgb, var(--c-on-accent) 86%, var(--c-accent));
   --muted: color-mix(in srgb, var(--c-on-accent) 72%, var(--c-accent));
-  --line: color-mix(in srgb, var(--text) 18%, transparent);
-  --line-strong: color-mix(in srgb, var(--text) 34%, transparent);
-  --line-faint: color-mix(in srgb, var(--text) 8%, transparent);
-  --glow: color-mix(in srgb, #ffffff 30%, transparent);
+  --metal-hi: var(--c-on-accent);
+  --metal-mid: var(--c-on-accent);
+  --metal-lo: var(--c-on-accent);
+  --rule: linear-gradient(90deg, color-mix(in srgb, var(--c-on-accent) 70%, transparent), var(--c-on-accent) 50%, color-mix(in srgb, var(--c-on-accent) 70%, transparent));
+  --metal-text: linear-gradient(var(--c-on-accent), var(--c-on-accent));
+  --hl: var(--c-on-accent);
+  --label: var(--c-on-accent);
+  --line: color-mix(in srgb, var(--text) 16%, transparent);
+  --line-strong: color-mix(in srgb, var(--text) 30%, transparent);
+  --line-gold: color-mix(in srgb, var(--text) 34%, transparent);
+  --glow: color-mix(in srgb, var(--c-gold-light) 55%, transparent);
+  --grain-opacity: 0.34;
+  --wm-paint: var(--c-on-accent);
+  --wm-opacity: 0.075;
+  --logo-paint: var(--c-on-accent);
+  --btn-bg: var(--c-on-accent);
+  --btn-fg: var(--c-gold-light);
+
+  background: linear-gradient(
+    116deg,
+    color-mix(in srgb, var(--c-accent) 70%, var(--c-gold-deep)) 0%,
+    var(--c-accent) 26%,
+    color-mix(in srgb, var(--c-accent) 52%, var(--c-gold-light)) 47%,
+    color-mix(in srgb, var(--c-accent) 72%, var(--c-gold-light)) 55%,
+    var(--c-accent) 74%,
+    color-mix(in srgb, var(--c-accent) 72%, var(--c-gold-deep)) 100%
+  );
 }
 
 /* ───────────────────────── Decoración ───────────────────────── */
@@ -101,19 +160,16 @@ body {
 .glow {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(circle at center, var(--glow) 0%, transparent 60%);
+  background: radial-gradient(circle at center, var(--glow) 0%, transparent 62%);
 }
 
-.grid-bg {
+/* Monograma de la marca como marca de agua (máscara: se pinta con los tonos de cada variante). */
+.watermark {
   position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(var(--line-faint) 1.5px, transparent 1.5px),
-    linear-gradient(90deg, var(--line-faint) 1.5px, transparent 1.5px);
-  background-size: 90px 90px;
-  background-position: -0.75px -0.75px;
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at var(--gx) var(--gy), #000 0%, transparent 100%);
-  mask-image: radial-gradient(ellipse 80% 70% at var(--gx) var(--gy), #000 0%, transparent 100%);
+  background: var(--wm-paint);
+  opacity: var(--wm-opacity);
+  -webkit-mask: var(--monogram) center / contain no-repeat;
+  mask: var(--monogram) center / contain no-repeat;
 }
 
 .deco-svg {
@@ -125,8 +181,9 @@ body {
 .deco-svg .d-line { stroke: var(--line); }
 .deco-svg .d-strong { stroke: var(--line-strong); }
 .deco-svg .d-hl { stroke: var(--hl); }
-.deco-svg .d-ring { stroke: var(--line); }
-.deco-svg .d-fill { fill: var(--hl); }
+.deco-svg .d-fill { fill: var(--metal-hi); }
+
+.v-accent .deco-svg .d-hl { stroke: color-mix(in srgb, var(--hl) 62%, transparent); }
 
 /* Centrado dinámico (fit.js escribe --ax/--ay en el slide). */
 .deco-svg .gauge {
@@ -141,6 +198,13 @@ body {
   background-size: 220px 220px;
 }
 
+/* Oro cepillado: ruido estirado en horizontal, fundido con luz suave sobre el degradado. */
+.v-accent .grain {
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='900' preserveAspectRatio='none'><filter id='b'><feTurbulence type='fractalNoise' baseFrequency='0.0024 0.75' numOctaves='2' seed='7'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23b)'/></svg>");
+  background-size: 100% 100%;
+}
+
 /* ───────────────────────── Cabecera y pie (chrome) ───────────────────────── */
 
 .chrome-top {
@@ -148,11 +212,12 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 44px;
+  height: calc(52px * var(--ts));
 }
 
 .logo {
-  height: 36px;
+  position: relative;
+  height: 100%;
   display: flex;
   align-items: center;
   color: var(--text);
@@ -165,44 +230,79 @@ body {
   display: block;
 }
 
+/* Logo en PNG dorado (pensado para fondo oscuro): en las variantes clara y de acento se pinta
+   su silueta con los colores de la marca mediante una máscara. La máscara se apila tres veces
+   (composición "add") para reforzar la transparencia parcial del PNG y que el trazo quede sólido. */
+.logo.is-raster::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  display: none;
+  background: var(--logo-paint);
+  -webkit-mask-image: var(--logo-mask), var(--logo-mask), var(--logo-mask);
+  mask-image: var(--logo-mask), var(--logo-mask), var(--logo-mask);
+  -webkit-mask-position: left center;
+  mask-position: left center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.v-light .logo.is-raster img,
+.v-accent .logo.is-raster img { visibility: hidden; }
+.v-light .logo.is-raster::after,
+.v-accent .logo.is-raster::after { display: block; }
+
+.logo-text {
+  font-family: var(--font-mono);
+  font-weight: var(--mono-weight);
+  font-size: calc(30px * var(--ts));
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+}
+
 .counter {
   font-family: var(--font-mono);
   font-weight: var(--mono-weight);
-  font-size: 22px;
-  letter-spacing: 0.08em;
+  font-size: 19px;
+  letter-spacing: 0.22em;
   color: var(--muted);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
   display: flex;
-  align-items: baseline;
-  gap: 0.4em;
+  align-items: center;
+  gap: 0.75em;
 }
 
 .counter b {
   color: var(--text);
-  font-weight: 700;
+  font-weight: var(--mono-weight);
 }
+
+.counter i {
+  width: 2.2em;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.counter span { margin-right: -0.22em; }
 
 .chrome-bottom {
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 24px;
 }
 
 .progress {
   display: flex;
-  gap: 8px;
-  height: 4px;
+  gap: 6px;
+  height: 2px;
 }
 
-.progress i {
-  flex: 1;
-  border-radius: 2px;
-  background: var(--line);
-}
-
-.progress i.done { background: color-mix(in srgb, var(--hl) 45%, transparent); }
-.progress i.now { background: var(--hl); }
+.progress i { flex: 1; background: var(--line); }
+.progress i.done { background: var(--line-gold); }
+.progress i.now { background: var(--rule); }
 
 .foot-row {
   display: flex;
@@ -211,14 +311,15 @@ body {
   gap: 24px;
   font-family: var(--font-mono);
   font-weight: var(--mono-weight);
-  font-size: 21px;
-  letter-spacing: 0.06em;
+  font-size: 17px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .foot-left {
   display: flex;
-  gap: 0.7em;
+  gap: 0.9em;
   min-width: 0;
   overflow: hidden;
 }
@@ -230,13 +331,12 @@ body {
 .foot-right {
   display: flex;
   align-items: center;
-  gap: 14px;
-  text-transform: uppercase;
+  gap: 16px;
   color: var(--text);
 }
 
-.foot-right svg { height: 22px; width: auto; color: var(--hl); }
-.foot-right svg.icon-bookmark { height: 24px; }
+.foot-right svg { height: 18px; width: auto; color: var(--hl); }
+.foot-right svg.icon-bookmark { height: 21px; }
 
 /* ───────────────────────── Área de contenido ───────────────────────── */
 
@@ -268,62 +368,64 @@ body {
   font-weight: var(--display-weight);
   font-stretch: var(--display-stretch);
   font-optical-sizing: auto;
+  font-variant-numeric: lining-nums;
 }
 
-.hl { color: var(--hl); }
-.v-accent .hl {
-  color: var(--bg);
-  /* Banda de marcador del alto de la línea: no tapa las líneas vecinas. */
-  background: linear-gradient(transparent 0.17em, var(--text) 0.17em, var(--text) calc(100% - 0.09em), transparent calc(100% - 0.09em));
-  padding: 0 0.12em;
-  margin: 0 0.02em;
+/* Texto con degradado de metal (resaltados, cifras, comillas). */
+.hl,
+.metal {
+  background: var(--metal-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
-.v-accent .kicker .hl { color: inherit; background: none; padding: 0; margin: 0; }
 
-strong { font-weight: 700; }
+/* En los titulares, el resaltado es además cursiva: el gesto editorial clásico de una Didone. */
+.display .hl {
+  font-style: italic;
+  padding: 0 0.05em 0 0.02em;
+  margin: 0 -0.03em 0 -0.02em;
+}
+
+strong { font-weight: 600; }
 
 .kicker {
   display: inline-flex;
   align-items: center;
-  gap: 0.75em;
+  gap: 1.1em;
   align-self: flex-start;
   font-family: var(--font-mono);
   font-weight: var(--mono-weight);
-  font-size: max(17px, calc(23px * var(--ts) * var(--fit)));
-  line-height: 1.2;
-  letter-spacing: 0.14em;
+  font-size: max(15px, calc(20px * var(--ts) * var(--fit)));
+  line-height: 1.3;
+  letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--text);
-  padding: 0.6em 0.95em 0.6em 0.8em;
-  border: 1.5px solid var(--line-strong);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  color: var(--label);
   max-width: 100%;
 }
 
-.kicker .hl { color: var(--hl); }
+.kicker .hl { background: none; color: var(--text); }
 
-.kicker-dot {
-  width: 0.55em;
-  height: 0.55em;
-  border-radius: 50%;
-  background: var(--hl);
+.kicker-rule {
   flex: none;
+  width: 2.6em;
+  height: 1.5px;
+  background: var(--rule);
 }
 
 .title {
-  font-size: calc(92px * var(--ts) * var(--fit));
-  line-height: 1;
-  letter-spacing: -0.012em;
+  font-size: calc(84px * var(--ts) * var(--fit));
+  line-height: 1.08;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
 .body {
-  font-size: max(20px, calc(38px * var(--ts) * var(--fit)));
-  line-height: 1.34;
-  color: var(--muted);
+  font-size: max(20px, calc(35px * var(--ts) * var(--fit)));
+  line-height: 1.46;
+  color: var(--soft);
   text-wrap: pretty;
   max-width: 30em;
 }
@@ -332,40 +434,53 @@ strong { font-weight: 700; }
   flex: none;
   display: inline-grid;
   place-items: center;
-  width: 1.3em;
-  height: 1.3em;
+  width: 1.24em;
+  height: 1.24em;
   border-radius: 50%;
   margin-top: 0.02em;
 }
 
-.mark svg { width: 0.62em; height: 0.62em; }
+.mark svg { width: 0.5em; height: 0.5em; }
 .mark-cross { color: var(--muted); border: 1.5px solid var(--line-strong); }
-.mark-check { color: var(--on-accent); background: var(--accent); }
-.v-accent .mark-check { color: var(--accent); background: var(--on-accent); }
+.mark-check { color: var(--bg); background: var(--metal-text); }
 
 /* ───────────────────────── cover ───────────────────────── */
 
 .cover { justify-content: space-between; }
 
 .cover-main {
+  margin-top: auto; /* anclado abajo, haya o no etiqueta */
   display: flex;
   flex-direction: column;
-  gap: calc(40px * var(--ts) * var(--fit));
+  gap: calc(44px * var(--ts) * var(--fit));
 }
 
 .hook {
-  font-size: calc(134px * var(--ts) * var(--fit));
-  line-height: 0.95;
-  letter-spacing: -0.018em;
+  font-size: calc(118px * var(--ts) * var(--fit));
+  line-height: 1.03;
+  letter-spacing: -0.014em;
   text-wrap: balance;
 }
 
 .subhook {
-  font-size: max(22px, calc(40px * var(--ts) * var(--fit)));
-  line-height: 1.3;
-  color: var(--muted);
-  max-width: 24em;
+  position: relative;
+  padding-top: calc(42px * var(--ts) * var(--fit));
+  font-size: max(22px, calc(36px * var(--ts) * var(--fit)));
+  line-height: 1.42;
+  color: var(--soft);
+  max-width: 23em;
   text-wrap: pretty;
+}
+
+.subhook::before,
+.cta-main .body::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(110px * var(--ts));
+  height: 1.5px;
+  background: var(--rule);
 }
 
 .fmt-story .cover-main { margin-bottom: 40px; }
@@ -373,7 +488,6 @@ strong { font-weight: 700; }
 /* ───────────────────────── problem ───────────────────────── */
 
 .problem { justify-content: space-between; gap: calc(48px * var(--ts) * var(--fit)); }
-.problem:not(.has-points) { justify-content: space-between; }
 
 .problem-head {
   display: flex;
@@ -381,24 +495,26 @@ strong { font-weight: 700; }
   gap: calc(36px * var(--ts) * var(--fit));
 }
 
-.problem.has-points .problem-head .kicker { margin-bottom: calc(14px * var(--fit)); }
+.problem.has-points .problem-head .kicker { margin-bottom: calc(10px * var(--fit)); }
 
-.pains {
+/* Listas con filete dorado arriba y filetes finos entre filas. */
+.pains,
+.bullets {
   list-style: none;
   display: flex;
   flex-direction: column;
-  border-top: 1.5px solid var(--line-strong);
+  padding-top: 1.5px;
+  background: var(--rule) top left / 100% 1.5px no-repeat;
 }
 
 .pains li {
   display: flex;
-  align-items: flex-start;
-  gap: 0.75em;
-  padding: 0.66em 0;
-  border-bottom: 1.5px solid var(--line);
-  font-size: max(20px, calc(40px * var(--ts) * var(--fit)));
-  line-height: 1.22;
-  font-weight: 500;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.7em 0;
+  border-bottom: 1px solid var(--line);
+  font-size: max(20px, calc(38px * var(--ts) * var(--fit)));
+  line-height: 1.25;
 }
 
 /* ───────────────────────── point ───────────────────────── */
@@ -407,13 +523,11 @@ strong { font-weight: 700; }
 
 .point-num {
   --line-fit: 1;
-  font-size: calc(600px * var(--ts) * var(--fit) * var(--line-fit));
-  line-height: 0.8;
-  letter-spacing: -0.035em;
+  font-size: calc(540px * var(--ts) * var(--fit) * var(--line-fit));
+  line-height: 0.82;
+  letter-spacing: -0.02em;
   white-space: nowrap;
-  color: var(--hl);
-  margin-left: -0.04em;
-  font-variant-numeric: lining-nums;
+  margin-left: -0.035em;
 }
 
 .point-num span {
@@ -427,7 +541,7 @@ strong { font-weight: 700; }
   gap: calc(34px * var(--ts) * var(--fit));
 }
 
-.point-main .title { font-size: calc(104px * var(--ts) * var(--fit)); }
+.point-main .title { font-size: calc(92px * var(--ts) * var(--fit)); }
 
 /* ───────────────────────── list ───────────────────────── */
 
@@ -439,31 +553,27 @@ strong { font-weight: 700; }
   gap: calc(34px * var(--ts) * var(--fit));
 }
 
-.bullets {
-  list-style: none;
-  border-top: 1.5px solid var(--line-strong);
-}
-
 .bullets li {
   display: flex;
   align-items: baseline;
-  gap: 1em;
-  padding: 0.68em 0;
-  border-bottom: 1.5px solid var(--line);
-  font-size: max(21px, calc(42px * var(--ts) * var(--fit)));
-  line-height: 1.22;
-  font-weight: 500;
+  gap: 0.9em;
+  padding: 0.72em 0;
+  border-bottom: 1px solid var(--line);
+  font-size: max(21px, calc(40px * var(--ts) * var(--fit)));
+  line-height: 1.24;
 }
 
 .b-idx {
   flex: none;
-  font-family: var(--font-mono);
-  font-weight: var(--mono-weight);
-  font-size: 0.56em;
-  letter-spacing: 0.08em;
-  color: var(--hl);
-  transform: translateY(-0.2em);
-  min-width: 2.4em;
+  min-width: 1.6em;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums;
+  font-size: 0.9em;
+  letter-spacing: 0.01em;
+  /* Tamaño óptico bajo: trazos finos más gruesos, legibles a tamaño de texto. */
+  font-variation-settings: 'opsz' 16;
 }
 
 .b-text { text-wrap: pretty; }
@@ -479,36 +589,45 @@ strong { font-weight: 700; }
   justify-content: center;
   align-items: center;
   text-align: center;
-  gap: calc(30px * var(--ts) * var(--fit));
+  gap: calc(34px * var(--ts) * var(--fit));
 }
 
 .stat-value {
   --line-fit: 1;
   width: 100%;
-  font-size: calc(330px * var(--ts) * var(--fit) * var(--line-fit));
-  line-height: 0.86;
-  letter-spacing: -0.03em;
+  font-size: calc(300px * var(--ts) * var(--fit) * var(--line-fit));
+  line-height: 0.9;
+  letter-spacing: -0.02em;
   white-space: nowrap;
-  font-variant-numeric: lining-nums;
 }
 
-.stat-value span { display: inline-block; padding: 0 0.05em; }
+.stat-value > span { display: inline-block; padding: 0 0.05em; }
 
 .stat-caption {
-  font-size: max(22px, calc(42px * var(--ts) * var(--fit)));
-  line-height: 1.26;
-  font-weight: 500;
+  font-size: max(22px, calc(38px * var(--ts) * var(--fit)));
+  line-height: 1.36;
   max-width: 19em;
   text-wrap: balance;
 }
 
 .stat-source {
+  display: flex;
+  align-items: center;
+  gap: 1em;
   font-family: var(--font-mono);
   font-weight: var(--mono-weight);
-  font-size: max(16px, calc(20px * var(--ts) * var(--fit)));
-  letter-spacing: 0.06em;
+  font-size: max(14px, calc(17px * var(--ts) * var(--fit)));
+  letter-spacing: 0.24em;
   color: var(--muted);
   text-transform: uppercase;
+}
+
+.stat-source::before,
+.stat-source::after {
+  content: '';
+  width: 2.4em;
+  height: 1px;
+  background: var(--line-strong);
 }
 
 /* ───────────────────────── compare ───────────────────────── */
@@ -521,7 +640,7 @@ strong { font-weight: 700; }
   gap: calc(34px * var(--ts) * var(--fit));
 }
 
-.compare-head .title { font-size: calc(90px * var(--ts) * var(--fit)); }
+.compare-head .title { font-size: calc(80px * var(--ts) * var(--fit)); }
 
 .columns {
   flex: 1 1 auto;
@@ -534,36 +653,50 @@ strong { font-weight: 700; }
 .fmt-story .columns { grid-template-columns: 1fr; gap: 24px; }
 
 .col {
+  position: relative;
   min-width: 0;
-  border-radius: 28px;
+  border-radius: 3px;
   padding: calc(34px * var(--fit)) calc(32px * var(--fit)) calc(16px * var(--fit));
   display: flex;
   flex-direction: column;
 }
 
-.col-left { border: 1.5px solid var(--line-strong); }
+.col-left { border: 1px solid var(--line-strong); }
+
 .col-right {
-  background: var(--surface);
-  border: 2px solid var(--hl);
-  box-shadow: 0 30px 80px -40px color-mix(in srgb, var(--hl) 60%, transparent);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--line-gold);
+  box-shadow: 0 40px 90px -50px var(--glow);
+}
+
+/* Filete de metal en el borde superior de la columna destacada. */
+.col-right::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--rule);
 }
 
 .col-label {
   display: flex;
   align-items: center;
-  gap: 0.6em;
+  gap: 0.9em;
   font-family: var(--font-mono);
   font-weight: var(--mono-weight);
-  font-size: max(17px, calc(22px * var(--ts) * var(--fit)));
-  letter-spacing: 0.14em;
+  font-size: max(15px, calc(19px * var(--ts) * var(--fit)));
+  letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--muted);
-  padding-bottom: 0.9em;
-  border-bottom: 1.5px solid var(--line);
+  padding-bottom: 1em;
+  border-bottom: 1px solid var(--line);
 }
 
-.col-right .col-label { color: var(--text); }
-.col-dot { width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--hl); flex: none; }
+.col-right .col-label { color: var(--label); }
+.col-dot { width: 1.8em; height: 1.5px; background: var(--rule); flex: none; }
 
 .col ul {
   list-style: none;
@@ -577,16 +710,15 @@ strong { font-weight: 700; }
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 0.6em;
+  gap: 0.65em;
   padding: 0.6em 0;
-  font-size: max(19px, calc(32px * var(--ts) * var(--fit)));
-  line-height: 1.2;
-  font-weight: 500;
+  font-size: max(19px, calc(31px * var(--ts) * var(--fit)));
+  line-height: 1.24;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
-.col li + li { border-top: 1.5px solid var(--line); }
+.col li + li { border-top: 1px solid var(--line); }
 .col-left li { color: var(--muted); }
 
 /* ───────────────────────── quote ───────────────────────── */
@@ -594,62 +726,64 @@ strong { font-weight: 700; }
 .quote { justify-content: center; gap: calc(40px * var(--ts) * var(--fit)); }
 
 .quote-mark {
-  font-size: calc(420px * var(--ts) * var(--fit));
-  line-height: 0.62;
-  height: 0.3em;
-  color: var(--hl);
+  font-size: calc(320px * var(--ts) * var(--fit));
+  line-height: 0.7;
+  height: 0.34em;
   letter-spacing: 0;
-  margin-left: -0.05em;
+  margin-left: -0.04em;
 }
 
 .quote-text {
-  font-size: calc(80px * var(--ts) * var(--fit));
-  line-height: 1.06;
-  letter-spacing: -0.01em;
-  font-weight: calc(var(--display-weight) - 140);
+  font-size: calc(70px * var(--ts) * var(--fit));
+  line-height: 1.16;
+  letter-spacing: -0.008em;
+  font-weight: calc(var(--display-weight) - 100);
   text-wrap: balance;
 }
 
 .quote-author {
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding-top: calc(36px * var(--fit));
-  border-top: 1.5px solid var(--line);
+  gap: 26px;
+  padding-top: calc(38px * var(--fit));
+  background:
+    var(--rule) top left / calc(110px * var(--ts)) 1.5px no-repeat,
+    linear-gradient(var(--line), var(--line)) top left / 100% 1px no-repeat;
 }
 
 .avatar {
   flex: none;
-  width: calc(84px * var(--ts) * var(--fit));
-  height: calc(84px * var(--ts) * var(--fit));
+  width: calc(86px * var(--ts) * var(--fit));
+  height: calc(86px * var(--ts) * var(--fit));
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--hl);
-  color: var(--bg);
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: max(18px, calc(28px * var(--ts) * var(--fit)));
-  letter-spacing: 0.04em;
+  border: 1.5px solid var(--line-gold);
+  color: var(--hl);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-variation-settings: 'opsz' 24;
+  font-size: max(18px, calc(32px * var(--ts) * var(--fit)));
+  letter-spacing: 0.02em;
 }
 
 .who {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .who b {
-  font-size: max(20px, calc(34px * var(--ts) * var(--fit)));
-  font-weight: 600;
+  font-size: max(20px, calc(32px * var(--ts) * var(--fit)));
+  font-weight: 500;
   line-height: 1.15;
 }
 
 .who small {
   font-family: var(--font-mono);
   font-weight: var(--mono-weight);
-  font-size: max(16px, calc(21px * var(--ts) * var(--fit)));
-  letter-spacing: 0.06em;
+  font-size: max(14px, calc(17px * var(--ts) * var(--fit)));
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -659,44 +793,53 @@ strong { font-weight: 700; }
 .cta { justify-content: space-between; }
 
 .cta-main {
+  margin-top: auto;
   display: flex;
   flex-direction: column;
-  gap: calc(40px * var(--ts) * var(--fit));
+  gap: calc(44px * var(--ts) * var(--fit));
 }
 
 .cta-title {
-  font-size: calc(128px * var(--ts) * var(--fit));
-  line-height: 0.95;
-  letter-spacing: -0.018em;
+  font-size: calc(112px * var(--ts) * var(--fit));
+  line-height: 1.03;
+  letter-spacing: -0.014em;
   text-wrap: balance;
 }
 
-.cta .body { color: var(--muted); }
+.cta-main .body {
+  position: relative;
+  padding-top: calc(42px * var(--ts) * var(--fit));
+  max-width: 24em;
+}
 
 .cta-row { display: flex; }
 
 .cta-action {
   display: inline-flex;
   align-items: center;
-  gap: 0.8em;
+  gap: 1.1em;
   max-width: 100%;
-  padding: 0.72em 1.1em 0.72em 1.15em;
-  border-radius: 999px;
-  background: var(--text);
-  color: var(--bg);
-  font-size: max(22px, calc(40px * var(--ts) * var(--fit)));
-  font-weight: 600;
-  line-height: 1.15;
+  padding: 1.05em 1.5em 1.05em 1.6em;
+  border-radius: 2px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font-mono);
+  font-weight: var(--mono-weight);
+  font-size: max(17px, calc(25px * var(--ts) * var(--fit)));
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  line-height: 1.2;
 }
 
-.cta-action svg { flex: none; width: 1.5em; height: auto; }
+.cta-action .hl { background: none; color: inherit; }
+.cta-action svg { flex: none; width: 1.9em; height: auto; }
 
 .cta-handle {
-  font-family: var(--font-display);
-  font-weight: var(--display-weight);
-  font-stretch: var(--display-stretch);
-  font-size: max(24px, calc(52px * var(--ts) * var(--fit)));
-  letter-spacing: -0.01em;
+  /* Jost: la arroba de una Didone tiene un anillo de trazo finísimo que casi desaparece. */
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: max(22px, calc(38px * var(--ts) * var(--fit)));
+  letter-spacing: 0.04em;
   line-height: 1.1;
   color: var(--text);
 }

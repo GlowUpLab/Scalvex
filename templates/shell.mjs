@@ -14,9 +14,13 @@ export const FORMATS = {
 
 const fontStack = (font, fallback) => `'${font.family}', ${fallback}`;
 
-function rootTokens({ brand, colors, format }) {
+function rootTokens({ brand, colors, format, assets = {} }) {
   const f = FORMATS[format];
   const fonts = brand.fonts;
+  // Tonos del metal: brand.json (goldDeep, goldInk, goldLight) o derivados del acento en el script.
+  const deep = colors.goldDeep ?? colors.accent;
+  const ink = colors.goldInk ?? colors.accent;
+  const light = colors.goldLight ?? colors.accent2;
   return `:root {
     --w: ${f.w}px; --h: ${f.h}px;
     --pad-x: ${f.padX}px; --pad-top: ${f.padTop}px; --pad-bottom: ${f.padBottom}px;
@@ -24,13 +28,18 @@ function rootTokens({ brand, colors, format }) {
     --c-bg: ${colors.bg}; --c-surface: ${colors.surface}; --c-text: ${colors.text};
     --c-muted: ${colors.muted}; --c-accent: ${colors.accent}; --c-accent2: ${colors.accent2};
     --c-on-accent: ${colors.onAccent};
-    --font-display: ${fontStack(fonts.display, "'Arial Black', 'Helvetica Neue', Arial, sans-serif")};
-    --font-body: ${fontStack(fonts.body, "'Helvetica Neue', Arial, sans-serif")};
-    --font-mono: ${fontStack(fonts.mono, "'DejaVu Sans Mono', Menlo, monospace")};
-    --display-weight: ${fonts.display.weight ?? 800};
+    --c-gold-deep: ${deep}; --c-gold-ink: ${ink}; --c-gold-light: ${light};
+    --font-display: ${fontStack(fonts.display, "'Didot', 'Bodoni 72', Georgia, serif")};
+    --font-body: ${fontStack(fonts.body, "'Futura', 'Helvetica Neue', Arial, sans-serif")};
+    --font-mono: ${fontStack(fonts.mono, "'Futura', 'Helvetica Neue', Arial, sans-serif")};
+    --display-weight: ${fonts.display.weight ?? 600};
     --display-stretch: ${fonts.display.stretch ?? '100%'};
     --body-weight: ${fonts.body.weight ?? 400};
-    --mono-weight: ${fonts.mono.weight ?? 500};
+    --mono-weight: ${fonts.mono.weight ?? 500};${
+      assets.logoMask ? `
+    --logo-mask: url("${assets.logoMask}");` : ''
+    }${assets.monogram ? `
+    --monogram: url("${assets.monogram}");` : ''}
   }`;
 }
 
@@ -71,6 +80,7 @@ export function slideDocument(o) {
     format,
     padTop: f.padTop,
     padBottom: f.padBottom,
+    monogram: Boolean(assets.monogram),
   });
 
   return `<!doctype html>
@@ -81,14 +91,14 @@ export function slideDocument(o) {
 <title>${esc(brand.name)} — ${pad2(index)}/${pad2(total)}</title>
 ${assets.fontHrefs.map((h) => `<link rel="stylesheet" href="${h}">`).join('\n')}
 <link rel="stylesheet" href="${assets.cssHref}">
-<style>${rootTokens({ brand, colors, format })}</style>
+<style>${rootTokens({ brand, colors, format, assets })}</style>
 </head>
 <body>
 <div class="slide fmt-${format} type-${esc(slide.type)} v-${esc(variant)}${index === 1 ? ' is-first' : ''}${isLast ? ' is-last' : ''}" style="${slideStyle}">
   ${deco}
   <header class="chrome-top">
-    <div class="logo">${assets.logoHtml}</div>
-    <div class="counter"><b>${pad2(index)}</b><span>/</span><span>${pad2(total)}</span></div>
+    <div class="logo${assets.logoMask ? ' is-raster' : ''}">${assets.logoHtml}</div>
+    <div class="counter"><b>${pad2(index)}</b><i></i><span>${pad2(total)}</span></div>
   </header>
   <main class="content">${inner}</main>
   <footer class="chrome-bottom">
@@ -122,16 +132,23 @@ export function contactSheetDocument({ brand, colors, title, slug, format, image
 ${assets.fontHrefs.map((h) => `<link rel="stylesheet" href="${h}">`).join('\n')}
 <style>
   ${rootTokens({ brand, colors, format })}
+  :root {
+    --paper: color-mix(in srgb, var(--c-text) 86%, var(--c-muted));
+    --ink: var(--c-bg);
+    --ink-soft: color-mix(in srgb, var(--c-muted) 70%, var(--c-bg));
+    --rule: linear-gradient(90deg, var(--c-gold-deep), var(--c-gold-ink) 30%, var(--c-accent) 50%, var(--c-gold-ink) 70%, var(--c-gold-deep));
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: ${width}px; background: #e9e7e2; }
-  body { padding: ${pad}px; font-family: var(--font-mono); color: #1b1b1d; }
-  header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 32px; gap: 24px; }
-  h1 { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); font-size: 40px; letter-spacing: -0.02em; }
-  .meta { font-size: 18px; letter-spacing: 0.08em; text-transform: uppercase; color: #6b6964; white-space: nowrap; }
+  html, body { width: ${width}px; background: var(--paper); }
+  body { padding: ${pad}px; font-family: var(--font-body); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 22px; margin-bottom: 36px; position: relative; }
+  header::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: var(--rule); }
+  h1 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 42px; line-height: 1.1; letter-spacing: -0.005em; }
+  .meta { font-family: var(--font-mono); font-weight: var(--mono-weight); font-size: 15px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--ink-soft); white-space: nowrap; }
   .grid { display: grid; grid-template-columns: repeat(${cols}, ${thumbW}px); gap: ${gap}px; }
   figure { display: flex; flex-direction: column; gap: 12px; }
-  img { width: ${thumbW}px; height: ${thumbH}px; display: block; border-radius: 10px; box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 18px 40px -24px rgba(0,0,0,.45); }
-  figcaption { font-size: 16px; letter-spacing: 0.08em; color: #6b6964; }
+  img { width: ${thumbW}px; height: ${thumbH}px; display: block; border-radius: 4px; box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 22px 44px -26px rgba(0,0,0,.55); }
+  figcaption { font-family: var(--font-mono); font-weight: var(--mono-weight); font-size: 14px; letter-spacing: 0.26em; color: var(--ink-soft); }
 </style></head>
 <body>
   <header>

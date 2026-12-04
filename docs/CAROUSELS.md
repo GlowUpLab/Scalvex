@@ -5,9 +5,13 @@ renderiza a PNG con Chromium (Playwright). No se usa ningún servicio de IA
 generativa de imágenes ni de vídeo: tipografía, formas, cuadrículas y degradados se
 dibujan con código, de forma determinista.
 
-> **Identidad provisional.** La paleta, las tipografías, el logo y el handle de
-> `brand/brand.json` son marcadores de posición hasta recibir la marca real de
-> Scalvex. Al cambiarlos, todos los carruseles se actualizan sin tocar plantillas.
+> **Identidad Scalvex · Digital Solutions.** Negro profundo y dorado cepillado,
+> sacados de la imagen de marca (`brand/source-brand.jpg`): titulares en **Bodoni
+> Moda** (Didone de alto contraste, como el monograma S), etiquetas en **Jost** en
+> versalitas muy espaciadas (como «DIGITAL SOLUTIONS»), filetes finos y degradados
+> de metal, y el logo y el monograma reales. Todo sale de `brand/brand.json`: si
+> cambian los tokens, los carruseles se actualizan sin tocar las plantillas.
+> El texto del pie (`[tusitio.com]`) sigue siendo un marcador; confirma también el handle.
 
 ---
 
@@ -77,20 +81,21 @@ El script avisa en la terminal si un texto no cabe ni al tamaño mínimo
 | `title` | no | Título de la hoja de contactos. |
 | `caption` | no | Texto del post: cadena o lista de párrafos. Se guarda en `caption.txt`. |
 | `hashtags` | no | Lista; se añade `#` si falta. |
-| `colors` | no | Sustituye colores de `brand.json` solo en este carrusel (p. ej. una campaña). |
+| `colors` | no | Sustituye colores de `brand.json` solo en este carrusel (p. ej. una campaña). Si cambias `accent` sin dar `goldDeep`/`goldInk`/`goldLight`, esos tonos se derivan del nuevo acento. |
 
 ### Campos comunes a todos los slides
 
 | Campo | Descripción |
 |---|---|
 | `type` | `cover`, `problem`, `point`, `list`, `stat`, `compare`, `quote`, `cta`. |
-| `accent` | Color de acento propio del slide (hex), p. ej. `"#B9AAFF"`. El color del texto sobre el acento se calcula solo por contraste. |
-| `variant` | `default` (fondo de marca), `light` (fondo claro invertido) o `accent` (fondo del color de acento). `cta` usa `accent` por defecto. |
-| `kicker` | Etiqueta pequeña sobre el título (opcional en casi todos los tipos). |
+| `accent` | Color de acento propio del slide (hex), p. ej. `"#C9A96E"`. Los tonos del metal (oscuro, tinta, brillo) se derivan de él y el color del texto sobre el acento se calcula solo por contraste. Úsalo con moderación: la identidad es negro y oro. |
+| `variant` | `default`: negro de marca con texto crema y oro. `light`: papel marfil cálido, texto negro y dorado tinta. `accent`: panel de oro cepillado con texto negro (para cifras y cierres). `cta` usa `accent` por defecto. |
+| `kicker` | Etiqueta pequeña sobre el título, en versalitas espaciadas con un filete dorado delante (opcional en casi todos los tipos). |
 
 ### Marcado de texto
 
-- `*texto*` → resaltado con el color de acento.
+- `*texto*` → resaltado en oro con degradado de metal; en los titulares (Bodoni) va
+  además en cursiva. En la variante `accent` el resaltado es solo la cursiva.
 - `**texto**` → negrita.
 - `\n` → salto de línea manual.
 - Todo lo demás se muestra tal cual (el HTML se escapa).
@@ -117,7 +122,7 @@ Obligatorio: `hook`.
 
 ### `problem` — el problema
 
-Título + texto + hasta 4 síntomas (opcionales) marcados con ×.
+Título + texto + hasta 4 síntomas (opcionales) marcados con × fino.
 
 ```json
 {
@@ -133,7 +138,8 @@ Obligatorio: `title`. Si no se indica `kicker`, se usa `labels.problem` de `bran
 
 ### `point` — idea numerada
 
-Número grande + título + texto. Ideal para listas de consejos repartidas en varios slides.
+Número enorme en Bodoni con degradado de oro + título + texto. Ideal para listas de
+consejos repartidas en varios slides.
 
 ```json
 {
@@ -148,7 +154,7 @@ Obligatorio: `title`. Si falta `number`, se usa la posición (slide 3 → `02`).
 
 ### `list` — lista
 
-Título + 3 a 5 viñetas numeradas.
+Título + 3 a 5 viñetas numeradas (numerales Bodoni en oro).
 
 ```json
 {
@@ -163,7 +169,9 @@ Obligatorios: `title`, `bullets`.
 
 ### `stat` — cifra destacada
 
-Cifra enorme + explicación + fuente. Usa solo datos verificables y cita la fuente.
+Cifra enorme + explicación + fuente, dentro de una escala circular. En `default` la
+cifra va en oro sobre negro; en `accent`, en negro sobre el panel de oro. Usa solo
+datos verificables y cita la fuente.
 
 ```json
 {
@@ -181,7 +189,8 @@ Obligatorios: `value`, `caption`. La cifra se ajusta sola al ancho disponible.
 ### `compare` — comparación
 
 Dos columnas: antes/después o nosotros/alternativa. La izquierda lleva ×, la
-derecha ✓ y se resalta. En formato `story` las columnas se apilan.
+derecha ✓ en sello dorado y se resalta con un filete de metal. En formato `story`
+las columnas se apilan.
 
 ```json
 {
@@ -196,13 +205,14 @@ Obligatorios: `left`, `right` (cada uno con `items`). `title` y `label` son opci
 
 ### `quote` — cita o testimonio
 
-Cita grande + autor + cargo. El avatar se genera con las iniciales (sin fotos).
+Cita grande + autor + cargo. El avatar se genera con las iniciales en Bodoni dentro
+de un anillo dorado (sin fotos). Queda especialmente bien en la variante `light`.
 Publica testimonios solo si son reales y con permiso.
 
 ```json
 {
   "type": "quote",
-  "accent": "#B9AAFF",
+  "variant": "light",
   "text": "[Testimonio real de un cliente, con sus palabras.]",
   "author": "[Nombre del cliente]",
   "role": "[Cargo · Empresa]"
@@ -213,7 +223,8 @@ Obligatorio: `text`.
 
 ### `cta` — llamada a la acción
 
-Cierre: título + acción (botón) + handle. Por defecto usa la variante `accent`.
+Cierre: título + acción (botón en versalitas) + handle. Por defecto usa la variante
+`accent` (panel de oro con botón negro); en `default` el botón es de oro.
 
 ```json
 {
@@ -230,12 +241,15 @@ Obligatorios: `title`, `action`. Si falta `handle`, se usa el de `brand.json`.
 
 ## 5. Elementos automáticos de cada slide
 
-- **Cabecera:** logo (izquierda) y contador `02 / 08` (derecha).
-- **Pie:** barra de progreso segmentada, handle y texto de pie de `brand.json`,
-  y `Desliza →` (en el último slide: `Guárdalo`).
-- **Decoración generada con código:** cuadrícula, brillo de acento, grano sutil y
-  un motivo geométrico por tipo (dial/escala, anillos, campo de ×, regla lateral
-  que marca la posición en el carrusel).
+- **Cabecera:** logo (izquierda) y contador `02 —— 08` (derecha).
+- **Pie:** barra de progreso fina (el tramo actual en degradado de oro), handle y
+  texto de pie de `brand.json`, y `Desliza →` (en el último slide: `Guárdalo`).
+- **Decoración generada con código:** brillo cálido que rota de esquina, grano
+  sutil y un motivo de líneas finas por tipo: el monograma S como marca de agua en
+  portada y cierre, órbitas con un arco dorado (`point`, `quote`), escala circular
+  alrededor de la cifra (`stat`) y regla en el margen derecho que marca la posición
+  en el carrusel (`problem`, `list`, `compare`). Ningún motivo cruza el texto ni la
+  cabecera. En la variante `accent` el panel lleva textura de oro cepillado.
 - **Márgenes de seguridad:** ≥ 80 px en todos los formatos; en `story` se dejan
   libres las franjas superior e inferior que tapa la interfaz de Instagram.
 - **Auto-ajuste:** si un texto no cabe, la tipografía del slide se reduce poco a
@@ -246,9 +260,10 @@ Obligatorios: `title`, `action`. Si falta `handle`, se usa el de `brand.json`.
 | Campo | Descripción |
 |---|---|
 | `name`, `handle`, `footer` | Nombre, usuario (`@…`) y texto del pie (web o eslogan). |
-| `logo` | Ruta al logo. Mejor SVG con `fill="currentColor"` para que se adapte al fondo; también vale PNG. |
-| `colors` | `bg`, `surface`, `text`, `muted`, `accent`, `accent2` (hex). Opcional `onAccent` para forzar el color del texto sobre el acento. |
-| `fonts.display` / `fonts.body` / `fonts.mono` | `family` + `package` (paquete `@fontsource…` instalado con npm) + `css` (hoja del paquete), y opcionalmente `weight` y `stretch`. Para fuentes propias: `"files": [{ "path": "brand/fonts/X.woff2", "weight": "400 800" }]`. |
+| `logo` | Logo de la cabecera. Scalvex usa `brand/logo-wordmark.png` (dorado sobre transparente, pensado para fondo oscuro): se muestra tal cual en los slides negros y, en `light` y `accent`, se pinta su silueta con los colores de la marca (máscara CSS). Un SVG con `fill="currentColor"` también sirve. |
+| `monogram` | Monograma (PNG transparente) para la marca de agua de portada y cierre. Opcional. |
+| `colors` | `bg`, `surface`, `text` (crema), `muted`, `accent` (oro), `accent2` (oro claro), y los tonos del metal `goldDeep`, `goldInk`, `goldLight` (si faltan se derivan de `accent`). Opcional `onAccent` para forzar el color del texto sobre el acento. |
+| `fonts.display` / `fonts.body` / `fonts.mono` | `family` + `package` (paquete `@fontsource…` instalado con npm) + `css` (hoja del paquete), y opcionalmente `weight`, `stretch` e `italic` (hoja con la cursiva real, p. ej. `opsz-italic.css` de Bodoni Moda). El rol `mono` es el de las etiquetas en versalitas: en Scalvex es Jost 500, no una monoespaciada. Para fuentes propias: `"files": [{ "path": "brand/fonts/X.woff2", "weight": "400 800" }]`. |
 | `labels` | Textos del sistema: `swipe`, `last`, `problem`, `source`. |
 
 Cambiar de fuente de Google Fonts: `npm install @fontsource-variable/<nombre>` y
@@ -257,8 +272,9 @@ actualiza `family`/`package` en `brand.json`.
 ## 7. Estructura del proyecto
 
 ```
-brand/brand.json          tokens de marca (PROVISIONAL)
-brand/logo.svg            logo provisional
+brand/brand.json          tokens de marca (colores, tipografías, logos, textos)
+brand/logo-*.png          logo (wordmark), logo completo y monograma, transparentes
+brand/source-brand.jpg    imagen de marca original
 carousels/<slug>/slides.json
 templates/slide.css       hoja de estilos compartida (variables CSS)
 templates/shell.mjs       documento del slide: cabecera, pie, formatos

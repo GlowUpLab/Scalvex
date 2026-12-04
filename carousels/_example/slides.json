@@ -60,7 +60,7 @@
     },
     {
       "type": "quote",
-      "accent": "#B9AAFF",
+      "variant": "light",
       "text": "[Testimonio real de un cliente, con sus palabras. Úsalo solo con su permiso.]",
       "author": "[Nombre del cliente]",
       "role": "[Cargo · Empresa]"
