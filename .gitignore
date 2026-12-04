@@ -1,3 +1,6 @@
 node_modules/
 out/
 .DS_Store
+
+# Facturas emitidas: contienen datos fiscales, no se suben al repo
+facturas/emitidas/

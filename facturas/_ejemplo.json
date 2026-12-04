@@ -1,0 +1,68 @@
+{
+  "titulo": "Factura",
+  "numero": "[AAAA-NNN]",
+  "fechaEmision": "2026-01-01",
+  "vencimientoDias": 15,
+  "referencia": "[Contrato o presupuesto]",
+  "emisor": {
+    "nombre": "[Nombre y apellidos]",
+    "comercial": "Nombre comercial: SCALVEX",
+    "tipo": "Trabajador autónomo",
+    "direccion": [
+      "[Calle, número]",
+      "[CP Ciudad (Provincia)]",
+      "España"
+    ],
+    "ids": [
+      {
+        "label": "NIF",
+        "value": "[NIF]"
+      },
+      {
+        "label": "NIF-IVA",
+        "value": "[ES + NIF]"
+      }
+    ]
+  },
+  "cliente": {
+    "nombre": "[Razón social del cliente]",
+    "direccion": [
+      "[Dirección]",
+      "[CP Ciudad]",
+      "[País]"
+    ],
+    "ids": [
+      {
+        "label": "NIF",
+        "value": "[NIF]"
+      },
+      {
+        "label": "NIF-IVA",
+        "value": "[NIF-IVA]"
+      }
+    ],
+    "atencion": "[Persona de contacto]"
+  },
+  "lineas": [
+    {
+      "concepto": "[Servicio]",
+      "detalle": "[Descripción del trabajo facturado]",
+      "cantidad": 1,
+      "precio": 1000
+    }
+  ],
+  "iva": {
+    "tipo": 21
+  },
+  "pago": {
+    "forma": "Transferencia bancaria",
+    "titular": "[Titular]",
+    "iban": "[IBAN pendiente]",
+    "bic": "[BIC pendiente]",
+    "concepto": "Factura [AAAA-NNN]"
+  },
+  "retencion": {
+    "tipo": 15
+  },
+  "_nota": "Ejemplo para cliente español: IVA 21 % y retención IRPF 15 %. Para clientes de otro país de la UE, copia facturas/emitidas como referencia (inversión del sujeto pasivo, sin retención)."
+}
